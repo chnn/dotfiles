@@ -139,7 +139,7 @@ compinit
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/local/sbin:$PATH"
 
 export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="$(brew --prefix rustup)/bin:$PATH"
+command -v brew &> /dev/null && export PATH="$(brew --prefix rustup)/bin:$PATH"
 
 command -v jj &> /dev/null && source <(COMPLETE=zsh jj)
 
