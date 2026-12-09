@@ -1,6 +1,10 @@
 vim.pack.add({ "https://github.com/gbprod/yanky.nvim" })
 
-require("yanky").setup()
+require("yanky").setup({
+  system_clipboard = {
+    sync_with_ring = false,
+  },
+})
 
 vim.keymap.set({ "n", "x" }, "p", "<Plug>(YankyPutAfter)")
 vim.keymap.set({ "n", "x" }, "P", "<Plug>(YankyPutBefore)")
