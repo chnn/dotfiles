@@ -130,11 +130,11 @@ test("invalid entry fails without creating a fork", async (t) => {
 });
 
 test("Rex argv targets the inherited block, goes right, resumes the fork, and never submits draft text", () => {
-  const args = buildRexArgs({ rexSession: "session:original", rexBlock: "block:original", cwd: "/work dir",
+  const args = buildRexArgs({ rexBlock: "block:original", cwd: "/work dir",
     sessionFile: "/fork dir/new.jsonl", sessionDir: "/fork dir", model: { provider: "provider", id: "model" },
     thinkingLevel: "high", draftFile: "/fork dir/draft",
   });
-  assert.deepEqual(args.slice(0, 11), ["split", "--session", "session:original", "--block", "block:original",
+  assert.deepEqual(args.slice(0, 9), ["split", "--block", "block:original",
     "--split=right", "--cwd", "/work dir", "--shell=none", "--json", "--"]);
   const child = args.slice(args.indexOf("--") + 1);
   assert.ok(child.includes(process.execPath));
@@ -192,7 +192,7 @@ function withRex(t) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   });
-  process.env.REX_SESSION = "session:test";
+  delete process.env.REX_SESSION;
   process.env.REX_BLOCK = "block:test";
 }
 
@@ -204,8 +204,7 @@ test("command uses native selector, preflights anchor, opens right pane, and nev
   await h.run();
   assert.deepEqual(h.calls.map((call) => call.args[0]), ["block", "split"]);
   // block inspect includes huge method schemas; use the bounded process query.
-  assert.deepEqual(h.calls[0].args, ["block", "call", "--session", "session:test",
-    "--block", "block:test", "process"]);
+  assert.deepEqual(h.calls[0].args, ["block", "call", "--block", "block:test", "process"]);
   const args = h.calls[1].args;
   const draftFile = args[args.indexOf("--split-draft") + 1];
   assert.equal(await readFile(draftFile, "utf8"), "Second prompt\nwith a draft");

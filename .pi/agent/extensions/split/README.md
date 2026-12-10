@@ -20,7 +20,7 @@ From the dotfiles repository:
 ln -s "$PWD/.pi/agent/extensions/split" ~/.pi/agent/extensions/split
 ```
 
-Run `/reload` in Pi, then `/split`. Requires interactive Pi inside Rex, with `rex` on `PATH` and `REX_SESSION` / `REX_BLOCK` set. No npm install is needed.
+Run `/reload` in Pi, then `/split`. Requires interactive Pi inside Rex, with `rex` on `PATH` and `REX_BLOCK` set. No npm install is needed.
 
 Try without installing:
 

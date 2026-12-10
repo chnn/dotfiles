@@ -66,7 +66,6 @@ export async function createSplitSession(source: SessionReader, cwd: string, ent
 }
 
 export function buildRexArgs(options: {
-  rexSession: string;
   rexBlock: string;
   cwd: string;
   sessionFile: string;
@@ -76,7 +75,7 @@ export function buildRexArgs(options: {
   draftFile?: string;
 }): string[] {
   const args = [
-    "split", "--session", options.rexSession, "--block", options.rexBlock,
+    "split", "--block", options.rexBlock,
     "--split=right", "--cwd", options.cwd, "--shell=none", "--json",
     "--", "env", `PI_CODING_AGENT_DIR=${getAgentDir()}`,
     process.execPath, join(getPackageDir(), "dist", "bundle", "cli.js"),
@@ -118,10 +117,9 @@ export default function splitExtension(pi: ExtensionAPI) {
         ctx.ui.notify("/split requires Pi's interactive terminal UI.", "error");
         return;
       }
-      const rexSession = process.env.REX_SESSION;
       const rexBlock = process.env.REX_BLOCK;
-      if (!rexSession || !rexBlock) {
-        ctx.ui.notify("/split must run inside Rex (REX_SESSION and REX_BLOCK are required).", "error");
+      if (!rexBlock) {
+        ctx.ui.notify("/split must run inside Rex (REX_BLOCK is required).", "error");
         return;
       }
       if (splitting) return;
@@ -157,7 +155,7 @@ export default function splitExtension(pi: ExtensionAPI) {
         // Validate the inherited anchor before writing any fork files. Never fall
         // back to Rex's focused block, which might belong to an unrelated task.
         const anchor = await pi.exec("rex", [
-          "block", "call", "--session", rexSession, "--block", rexBlock, "process",
+          "block", "call", "--block", rexBlock, "process",
         ], { timeout: 15_000, maxBuffer: 64 * 1024 });
         if (anchor.code !== 0) throw new Error(anchor.stderr.trim() || "Rex could not find this block.");
 
@@ -169,7 +167,7 @@ export default function splitExtension(pi: ExtensionAPI) {
           await writeFile(draftFile, fork.draft, { flag: "wx", mode: 0o600 });
         }
         const result = await pi.exec("rex", buildRexArgs({
-          rexSession, rexBlock, cwd: ctx.cwd,
+          rexBlock, cwd: ctx.cwd,
           sessionFile, sessionDir: fork.sessionDir, draftFile,
           model: ctx.model, thinkingLevel: ctx.thinkingLevel ?? pi.getThinkingLevel(),
         }), { timeout: 20_000, maxBuffer: 64 * 1024 });
